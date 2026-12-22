@@ -1,0 +1,32 @@
+[project]
+name = "hallucination-probe"
+version = "0.1.0"
+description = "Tests whether hidden states and attention of a small language model predict wrong answers better than token entropy"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.4",
+    "transformers>=5.27,<6",
+    "numpy>=2",
+    "scikit-learn>=1.10",
+    "pyarrow>=17",
+    "matplotlib>=3.9",
+]
+
+[project.scripts]
+hallucination-probe = "probe.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["probe"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+dist/
+.env
+results/raw/
+CLAUDE.md
+CLAUDE.local.md
+.claude/
