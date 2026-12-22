@@ -98,6 +98,7 @@ def families(data) -> dict[str, dict[str, Parts]]:
     hidden: dict[str, Parts] = {}
     attention: dict[str, Parts] = {}
     internal: dict[str, Parts] = {}
+    combined: dict[str, Parts] = {}
     for position in POSITIONS:
         heads = data[f"attention_{position}"].reshape(count, -1)
         attention[position] = (heads,)
@@ -105,12 +106,14 @@ def families(data) -> dict[str, dict[str, Parts]]:
             key = f"{position}/layer{layer + 1}"
             hidden[key] = (data[f"hidden_{position}"][:, layer],)
             internal[key] = (*hidden[key], heads)
+            combined[key] = (*internal[key], data["entropy"])
     return {
         "length": {"length": (data["lengths"],)},
         "entropy": {"entropy": (data["entropy"],)},
         "attention": attention,
         "hidden": hidden,
         "internal": internal,
+        "combined": combined,
     }
 
 
@@ -150,7 +153,8 @@ def analyze(signals_path: Path, seed: int = 0, jobs: int = -1) -> dict:
         seed=seed, jobs=jobs,
     )
 
-    margins = [i - e for i, e in zip(results["internal"].folds, results["entropy"].folds)]
+    entropy = results["entropy"].folds
+    margins = [i - e for i, e in zip(results["internal"].folds, entropy)]
     return {
         "model": str(data["model"]),
         "questions": len(y),
@@ -165,5 +169,6 @@ def analyze(signals_path: Path, seed: int = 0, jobs: int = -1) -> dict:
         "layer_curve": layer_curve(data, y, outer, alpha=100.0, jobs=jobs),
         "margin_required": MARGIN,
         "margins": margins,
+        "combined_gains": [c - e for c, e in zip(results["combined"].folds, entropy)],
         "passed": bool(min(margins) >= MARGIN),
     }

@@ -64,6 +64,8 @@ def test_analyze_detects_planted_signal(tmp_path):
     summary = train.analyze(tmp_path / "signals.npz", jobs=1)
     assert summary["passed"] is True
     assert summary["families"]["hidden"]["mean"] > 0.9
+    assert summary["families"]["combined"]["mean"] > 0.9
+    assert min(summary["combined_gains"]) > 0.2
     assert all(choice.startswith("last/layer2") for choice in summary["families"]["hidden"]["chosen"])
     assert 0.35 < summary["families"]["entropy"]["mean"] < 0.65
     assert 0.35 < summary["shuffled_control"]["mean"] < 0.65

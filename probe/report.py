@@ -20,6 +20,7 @@ FAMILY_LABELS = {
     "attention": "Attention statistics",
     "hidden": "Hidden states",
     "internal": "Hidden states and attention",
+    "combined": "Hidden states, attention and token entropy",
 }
 
 
@@ -80,6 +81,7 @@ def _row(label: str, result: dict) -> str:
 
 def render(summary: dict) -> str:
     margins = summary["margins"]
+    gains = summary["combined_gains"]
     verdict = "passed" if summary["passed"] else "not passed"
     lines = [
         "# Results",
@@ -104,6 +106,9 @@ def render(summary: dict) -> str:
         f"Criterion: hidden states and attention beat token entropy by at least "
         f"{summary['margin_required']:.2f} AUROC in every fold. Smallest margin: "
         f"{min(margins):+.3f}, largest: {max(margins):+.3f}. Result: {verdict}.",
+        "",
+        f"Exploratory, added after the first analysis: adding hidden states and attention to "
+        f"token entropy changes AUROC by {min(gains):+.3f} to {max(gains):+.3f} per fold.",
         "",
         f"![AUROC by layer]({PLOT_FILE})",
         "",
